@@ -1,13 +1,13 @@
 package gr.uoi.cse.reporter.model;
 
 
-import java.time.LocalDateTime; //Αναπαριστά ημερομηνία και ώρα
+import java.time.LocalDateTime; //
 import java.util.ArrayList; //
 import java.util.Collection; //
 import java.util.Collections; //
 import java.util.List; //
 import java.util.Objects; //
-import java.util.UUID; // καθε InfoUnit παίρνει αυτόματα ένα μοναδικό id 
+import java.util.UUID; // kathe InfoUnit pairnei aytomata ena monadiko id 
 
 
 public abstract class InfoUnit {
@@ -64,7 +64,7 @@ public abstract class InfoUnit {
 		if (this == obj) {
 			return true;
 		}
-		if (!(obj instanceof InfoUnit)) { //Den katalavainw akrivws edw
+		if (!(obj instanceof InfoUnit)) { //Elenxei an to antikeimeno obj pou dinetai gia sygkrish einai ontws infoUnit
 			return false;
 		}
 		InfoUnit other = (InfoUnit) obj;
