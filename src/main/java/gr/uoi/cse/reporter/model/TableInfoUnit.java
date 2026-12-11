@@ -9,7 +9,7 @@ public class TableInfoUnit extends InfoUnit {
 	private List<String> headers;
 	private List<List<String>> rows;
 
-	public TableInfoUnit(String id, String title, list<String> tags, List<String> headers, List<List<String>> rows) {
+	public TableInfoUnit(String id, String title, List<String> tags, List<String> headers, List<List<String>> rows) {
 		super(id, title, tags);
 		if (headers == null || headers.isEmpty()) {
 			throw new IllegalArgumentException("Table cannot have 0 column header.");
