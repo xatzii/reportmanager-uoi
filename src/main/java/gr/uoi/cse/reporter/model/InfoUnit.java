@@ -55,6 +55,21 @@ public abstract class InfoUnit {
 		}
 		return false;
 	}
+	
+	public boolean hasAnyTag(Collection<String> requestedTags) {
+		if (requestedTags == null || requestedTags.isEmpty()) {
+			return false;
+		}
+		for (String requestedTag : requestedTags) {
+			if (hasTag(requestedTag)) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	
+	
 	public abstract InfoUnitType getType();
 	public String getDescription() {
 		return "[" + getType() + "]" + title;
