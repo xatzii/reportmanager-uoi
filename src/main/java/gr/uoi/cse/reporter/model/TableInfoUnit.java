@@ -9,7 +9,7 @@ public class TableInfoUnit extends InfoUnit {
 	private List<String> headers;
 	private List<List<String>> rows;
 
-	public TableInfoUnit(String id, String title, List<String> headers, List<List<String>> rows) {
+	public TableInfoUnit(String id, String title, list<String> tags, List<String> headers, List<List<String>> rows) {
 		super(id, title, tags);
 		if (headers == null || headers.isEmpty()) {
 			throw new IllegalArgumentException("Table cannot have 0 column header.");
@@ -32,7 +32,7 @@ public class TableInfoUnit extends InfoUnit {
 	}
 
 	public TableInfoUnit(String title, List<String> tags, String[][] tableData) {
-		this(title, tags, extractHeaders(tableData), extract Rows(tableData));
+		this(title, tags, extractHeaders(tableData), extractRows(tableData));
 	}
 	public List<String> getHeaders(){
 		return Collections.unmodifiableList(new ArrayList<>(headers));
@@ -73,7 +73,7 @@ public class TableInfoUnit extends InfoUnit {
 	}
 	
 	public static List<String> extractHeaders(String[][] tableData) {
-		if (tableData == null || tableData.length == 0 || tableData[0] == null || tableData[0].length == 0);) {
+		if (tableData == null || tableData.length == 0 || tableData[0] == null || tableData[0].length == 0) {
 			throw new IllegalArgumentException("Talbe data must contain at least a header row.");
 		}
 		return Arrays.asList(tableData[0]);
@@ -88,11 +88,25 @@ public class TableInfoUnit extends InfoUnit {
 			if (tableData[i] == null) {
 				throw new IllegalArgumentException("Table row cannot be null.");
 			}
-			dataRows.add(Arrays.asList(TableData[i]));
+			dataRows.add(Arrays.asList(tableData[i]));
 		}
 		return dataRows;
 	}
 
+	private static List<String> copyRow(List<String> source)  {
+		List<String> copied = new ArrayList<>(source.size());
+		for (String cell : source) {
+			if (cell == null) {
+				copied.add("");
+			}
+			else {
+				copied.add(cell);
+			}
+		}
+		return Collections.unmodifiableList(copied);
+	}
+	
+	
 	private static List<List<String>> copyRows(List<List<String>> sourceRows, int expectedColumns) {
 		List<List<String>> copied = new ArrayList<>();
 		if (sourceRows == null) {

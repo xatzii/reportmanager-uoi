@@ -1,5 +1,6 @@
 package gr.uoi.cse.reporter.model;
 
+import java.util.List;
 public class TextInfoUnit extends InfoUnit {
 	private String text;
 	
@@ -21,7 +22,7 @@ public class TextInfoUnit extends InfoUnit {
 	public String getText() {
 		return text;
 	}
-	public InfoUnitTypr getType() {
+	public InfoUnitType getType() {
 		return InfoUnitType.TEXT;
 	}
 }
