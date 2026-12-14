@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 
@@ -86,16 +85,16 @@ public class Report {
 		return false;
 	}
 	
-	public Optional<InfoUnit> findInfoUnitById(String infoUnitId) {
+	public InfoUnit findInfoUnitById(String infoUnitId) {
 		if (infoUnitId == null || infoUnitId.isBlank()) {
-			return Optional.empty();
+			return null;
 		}
 		for (InfoUnit unit : infoUnits) {
 			if (unit.getId().equals(infoUnitId)) {
-				return Optional.of(unit);
+				return unit;
 			}
 		}
-		return Optional.empty();
+		return null;
 	}
 	
 	public boolean removeInfoUnit(InfoUnit infoUnit) {
@@ -106,7 +105,7 @@ public class Report {
 	}
 
 	public boolean containsInfoUnit(String infoUnitId) {
-		return findInfoUnitById(infoUnitId).isPresent();
+		return findInfoUnitById(infoUnitId) != null;
 	}
 	
 	public Report filterByTags(Collection<String> filterTags) {

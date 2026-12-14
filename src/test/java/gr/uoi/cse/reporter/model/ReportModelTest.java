@@ -28,8 +28,8 @@ public class ReportModelTest {
 
         assertEquals(2, report.getInfoUnitCount());
         assertEquals(Arrays.asList(u1, u2), report.getInfoUnits());
-        assertTrue(report.findInfoUnitById("u-1").isPresent());
-
+        assertNotNull(report.findInfoUnitById("u-1"));
+        
         assertThrows(IllegalArgumentException.class, () -> report.addInfoUnit(u1));
 
         assertTrue(report.removeInfoUnit("u-1"));
