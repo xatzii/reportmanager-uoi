@@ -29,3 +29,6 @@ se xyno mlk
 
 
 MONO AEK  
+
+
+gamo ton peiraia kai thn skepasti thn kariola gamo to spiti , mono pas giannena k PAO S
