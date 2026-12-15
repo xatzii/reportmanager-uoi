@@ -1,5 +1,9 @@
 package gr.uoi.cse.reporter.export;
 
-public class IReportExporter {
-	
+import gr.uoi.cse.reporter.model.Report;
+import java.io.IOException;
+
+
+public interface IReportExporter {
+	void export(Report report, String outputPath) throws IOException;
 }
