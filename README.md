@@ -1,4 +1,4 @@
-# XXXX_YYYY_ZZZZ_reportmanager
+# 5862_5880_5884_reportmanager
 
 Starter project for the Software Development semester project.
 
@@ -22,13 +22,3 @@ Complete `ReportManagerFactory.createReportManager()` so that it returns your co
 
 `src/test/java` is intentionally empty. Add your JUnit 5 tests there. Use `src/test/resources` for test data when needed.
 
-
-
-se gamao teo 
-se xyno mlk 
-
-
-MONO AEK  
-
-
-gamo ton peiraia kai thn skepasti thn kariola gamo to spiti , mono pas giannena k PAO S
