@@ -1,6 +1,7 @@
 package gr.uoi.cse.reporter.input.init;
 
 import gr.uoi.cse.reporter.input.port.IReportManager;
+import gr.uoi.cse.reporter.service.ReportManager;
 
 /**
  * Creates report-manager implementations for front-end clients.
@@ -22,13 +23,6 @@ public class ReportManagerFactory {
      * @return a ready-to-use implementation of {@link IReportManager}
      */
     public static IReportManager createReportManager() {
-        /*
-         * TODO: Replace the placeholder below with the creation of your
-         * concrete IReportManager implementation.
-         *
-         * Example form (the actual class/package name is your design choice):
-         *     return new YourReportManagerImplementation();
-         */
-        return null;
+        return new ReportManager();
     }
 }
