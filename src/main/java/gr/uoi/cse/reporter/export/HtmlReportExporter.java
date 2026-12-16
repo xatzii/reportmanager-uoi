@@ -30,10 +30,15 @@ public class HtmlReportExporter implements IReportExporter {
 			throw new IllegalArgumentException("Output path cannot be blank.");
 		}
 	
-		File htmlFile = new File(outputPath).getAbsoluteFile();
+		// kaname trim gia tuxon kena kai elegxo an dwsoun fakelo anti gia arxeio .html na petaksei amesws IOException prin antigrapsei eikones
+		File htmlFile = new File(outputPath.trim()).getAbsoluteFile();
+		if (htmlFile.exists() && htmlFile.isDirectory()) {
+			throw new IOException("Output path cannot be a directory.");
+		}
+
 		File outputFolder = htmlFile.getParentFile();
 		
-		if(!outputFolder.exists()) {
+		if(outputFolder != null && !outputFolder.exists()) {
 			outputFolder.mkdirs();
 		}
 	
@@ -131,15 +136,23 @@ public class HtmlReportExporter implements IReportExporter {
 	
 	
 	private static void appendImageSection(StringBuilder html, ImageInfoUnit unit, File outputFolder) throws IOException {
+		// koitame prwta an yparxei ontws h eikona ston disko
 		File sourceImage = new File(unit.getImagePath());
+		if (!sourceImage.exists() || !sourceImage.isFile()) {
+			throw new IOException("Image file not found: " + unit.getImagePath());
+		}
+
 		File copiedImage = new File(outputFolder, sourceImage.getName());
 	
-	
-		Files.copy(sourceImage.toPath(), copiedImage.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		// an h eikona einai hdh mesa ston idio fakelo me to html (opws kanei o client tou kathighth) den thn ksanakanei copy panw ston eauto ths
+		if (!sourceImage.getAbsoluteFile().equals(copiedImage.getAbsoluteFile())) {
+			Files.copy(sourceImage.toPath(), copiedImage.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		}
 		
 		html.append("<section>\n");
 		
-		html.append("<h2>").append(escape(unit.getTitle())).append("</h2\n>");
+		// edw sto telos eixe meinei </h2\n> anti gia </h2>\n kai to ftiaksame
+		html.append("<h2>").append(escape(unit.getTitle())).append("</h2>\n");
 		
 		appendMetadataInfoBox(html, unit);
 	
