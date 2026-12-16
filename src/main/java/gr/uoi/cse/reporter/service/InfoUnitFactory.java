@@ -30,23 +30,34 @@ public class InfoUnitFactory {
 			throw new IllegalArgumentException("Invalid image data.");
 		}
 
-		// tsekaroume an yparxei to arxeio eikonas ston disko
-		File img = new File(imagePath);
-		String lower = imagePath.toLowerCase();
+		String cleanPath = imagePath.trim();
+
+		// tsekaroume an yparxei to arxeio eikonas ston disko kai den einai adeio
+		File img = new File(cleanPath);
+		String lower = cleanPath.toLowerCase();
 		boolean isImage = lower.endsWith(".png") || lower.endsWith(".jpg")
 				|| lower.endsWith(".jpeg") || lower.endsWith(".gif") || lower.endsWith(".bmp");
 
-		if (!img.exists() || !img.isFile() || !isImage) {
+		if (!img.exists() || !img.isFile() || img.length() == 0 || !isImage) {
 			throw new IllegalArgumentException("Image file does not exist or is invalid.");
 		}
 
-		return new ImageInfoUnit(title.trim(), tags, imagePath, caption);
+		return new ImageInfoUnit(title.trim(), tags, cleanPath, caption);
 	}
 
 	public InfoUnit createTable(String title, List<String> tags, String[][] tableData) {
-		if (title == null || title.isBlank() || tableData == null) {
+		if (title == null || title.isBlank() || tableData == null
+				|| tableData.length == 0 || tableData[0] == null || tableData[0].length == 0) {
 			throw new IllegalArgumentException("Invalid table data.");
 		}
+
+		// elegxos na mhn exei kenh sthlh stis epikefalides
+		for (int i = 0; i < tableData[0].length; i++) {
+			if (tableData[0][i] == null || tableData[0][i].isBlank()) {
+				throw new IllegalArgumentException("Table header cannot be empty.");
+			}
+		}
+
 		return new TableInfoUnit(title.trim(), tags, tableData);
 	}
 }
