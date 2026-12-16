@@ -139,7 +139,7 @@ public class HtmlReportExporter implements IReportExporter {
 		
 		html.append("<section>\n");
 		
-		html.append("h2>").append(escape(unit.getTitle())).append("</h2\n>");
+		html.append("<h2>").append(escape(unit.getTitle())).append("</h2\n>");
 		
 		appendMetadataInfoBox(html, unit);
 	
