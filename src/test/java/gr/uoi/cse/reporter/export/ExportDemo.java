@@ -26,7 +26,7 @@ public class ExportDemo {
                 "src/main/resources/sample_input/temperature-chart.png", "Temperature chart"));
 
         new HtmlReportExporter().export(report, "output/demo.html");
-        //new PowerPointReportExporter().export(report, "output/demo.pptx");
+        new PowerPointReportExporter().export(report, "output/demo.pptx");
 
         System.out.println("Done. Check the output folder.");
     }

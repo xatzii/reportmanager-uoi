@@ -1,7 +1,11 @@
 package gr.uoi.cse.reporter.service;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import gr.uoi.cse.reporter.model.ImageInfoUnit;
 import gr.uoi.cse.reporter.model.InfoUnit;
@@ -32,14 +36,24 @@ public class InfoUnitFactory {
 
 		String cleanPath = imagePath.trim();
 
-		// tsekaroume an yparxei to arxeio eikonas ston disko kai den einai adeio
+		// tsekaroume an yparxei to arxeio ston disko, den einai adeio kai exei swsth katalhksh
 		File img = new File(cleanPath);
 		String lower = cleanPath.toLowerCase();
-		boolean isImage = lower.endsWith(".png") || lower.endsWith(".jpg")
+		boolean hasImageExt = lower.endsWith(".png") || lower.endsWith(".jpg")
 				|| lower.endsWith(".jpeg") || lower.endsWith(".gif") || lower.endsWith(".bmp");
 
-		if (!img.exists() || !img.isFile() || img.length() == 0 || !isImage) {
+		if (!img.exists() || !img.isFile() || img.length() == 0 || !hasImageExt) {
 			throw new IllegalArgumentException("Image file does not exist or is invalid.");
+		}
+
+		// dokimazoume na diavasoume thn eikona gia na piasoume katestrammena arxeia .png
+		try {
+			BufferedImage decoded = ImageIO.read(img);
+			if (decoded == null) {
+				throw new IllegalArgumentException("File content is not a valid image.");
+			}
+		} catch (IOException e) {
+			throw new IllegalArgumentException("Could not read image file.");
 		}
 
 		return new ImageInfoUnit(title.trim(), tags, cleanPath, caption);

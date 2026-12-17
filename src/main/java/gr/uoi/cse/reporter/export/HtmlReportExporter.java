@@ -7,6 +7,7 @@ import gr.uoi.cse.reporter.model.TableInfoUnit;
 import gr.uoi.cse.reporter.model.TextInfoUnit;
 import gr.uoi.cse.reporter.model.TitleInfoUnit;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -15,6 +16,8 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 
 
@@ -38,8 +41,11 @@ public class HtmlReportExporter implements IReportExporter {
 
 		File outputFolder = htmlFile.getParentFile();
 		
-		if(outputFolder != null && !outputFolder.exists()) {
-			outputFolder.mkdirs();
+		if (outputFolder != null && !outputFolder.exists()) {
+			boolean created = outputFolder.mkdirs();
+			if (!created && !outputFolder.exists()) {
+				throw new IOException("Could not create output folder.");
+			}
 		}
 	
 		StringBuilder html = new StringBuilder();
@@ -136,10 +142,15 @@ public class HtmlReportExporter implements IReportExporter {
 	
 	
 	private static void appendImageSection(StringBuilder html, ImageInfoUnit unit, File outputFolder) throws IOException {
-		// koitame prwta an yparxei ontws h eikona ston disko
-		File sourceImage = new File(unit.getImagePath());
-		if (!sourceImage.exists() || !sourceImage.isFile()) {
+		// koitame prwta an yparxei ontws h eikona ston disko kai an diavazetai kanonika
+		File sourceImage = new File(unit.getImagePath().trim());
+		if (!sourceImage.exists() || !sourceImage.isFile() || sourceImage.length() == 0) {
 			throw new IOException("Image file not found: " + unit.getImagePath());
+		}
+
+		BufferedImage decoded = ImageIO.read(sourceImage);
+		if (decoded == null) {
+			throw new IOException("Corrupted or invalid image file: " + unit.getImagePath());
 		}
 
 		File copiedImage = new File(outputFolder, sourceImage.getName());

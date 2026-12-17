@@ -11,20 +11,29 @@ public class TableInfoUnit extends InfoUnit {
 
 	public TableInfoUnit(String id, String title, List<String> tags, List<String> headers, List<List<String>> rows) {
 		super(id, title, tags);
-		if (headers == null || headers.isEmpty()) {
-			throw new IllegalArgumentException("Table cannot have 0 column header.");
-		}
+		validateHeaders(headers);
 		this.headers = copyRow(headers);
 		this.rows = copyRows(rows, this.headers.size());
 	}
 	
 	public TableInfoUnit(String title, List<String> tags, List<String> headers, List<List<String>> rows) {
 		super(title,tags);
+		validateHeaders(headers);
+		this.headers = copyRow(headers);
+		this.rows = copyRows(rows, this.headers.size());
+	}
+
+	private static void validateHeaders(List<String> headers) {
 		if (headers == null || headers.isEmpty()) {
 			throw new IllegalArgumentException("Table cannot have 0 column header.");
 		}
-		this.headers = copyRow(headers);
-		this.rows = copyRows(rows, this.headers.size());
+		// elegxos na mhn yparxei null h kenh epikefalida sthlhs
+		for (int i = 0; i < headers.size(); i++) {
+			String h = headers.get(i);
+			if (h == null || h.isBlank()) {
+				throw new IllegalArgumentException("Table column header cannot be blank.");
+			}
+		}
 	}
 
 	public TableInfoUnit(String id, String title, List<String> tags, String[][] tableData) {

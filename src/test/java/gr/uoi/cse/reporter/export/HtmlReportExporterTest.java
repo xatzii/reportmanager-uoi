@@ -27,11 +27,11 @@ public class HtmlReportExporterTest {
 		exporter = new HtmlReportExporter();
 	}
 
+	// elegxei oti null report h keno outputPath petane IllegalArgumentException
 	@Test
 	public void testNullReportAndBlankOutputPath() throws IOException {
 		Report rep = new Report("r-1", "Test Report");
 
-		// null report prepei na petaksei IllegalArgumentException
 		boolean failed1 = false;
 		try {
 			exporter.export(null, "target/test-export/a.html");
@@ -40,7 +40,6 @@ public class HtmlReportExporterTest {
 		}
 		assertTrue(failed1);
 
-		// null kai keno path
 		boolean failed2 = false;
 		try {
 			exporter.export(rep, null);
@@ -58,6 +57,7 @@ public class HtmlReportExporterTest {
 		assertTrue(failed3);
 	}
 
+	// elegxei oti an dwsoume yparxonta fakelo anti gia arxeio .html petaei IOException
 	@Test
 	public void testOutputPathIsDirectoryThrowsIOException() {
 		Report rep = new Report("r-1", "Dir Test");
@@ -76,6 +76,7 @@ public class HtmlReportExporterTest {
 		dir.delete();
 	}
 
+	// elegxei eksagwgh adeiou report (0 diafaneies)
 	@Test
 	public void testExportEmptyReport() throws IOException {
 		Report emptyRep = new Report("r-empty", "Empty Report");
@@ -91,6 +92,7 @@ public class HtmlReportExporterTest {
 		assertFalse(html.contains("<section>"));
 	}
 
+	// elegxei eksagwgh me ola ta 4 eidh, seira, metadata kai antigrafh eikonas ston fakelo tou html
 	@Test
 	public void testExportAllTypesOrderMetadataAndImageCopy() throws IOException {
 		Report rep = new Report("r-full", "Climate Full");
@@ -108,7 +110,7 @@ public class HtmlReportExporterTest {
 		File htmlFile = new File(outPath);
 		assertTrue(htmlFile.exists());
 
-		// elenxoume oti antigrafthke kai h eikona ston idio fakelo me to html!
+		// elenxoume oti antigrafthke kai h eikona ston idio fakelo me to html
 		File copiedPic = new File(htmlFile.getParentFile(), "temperature-chart.png");
 		assertTrue(copiedPic.exists());
 		assertTrue(copiedPic.length() > 0);
@@ -135,6 +137,7 @@ public class HtmlReportExporterTest {
 		assertTrue(p3 < p4);
 	}
 
+	// elegxei eikona xwris lezanta kai eikona pou einai hdh ston idio fakelo me to html
 	@Test
 	public void testImageWithBlankCaptionAndAlreadyInOutputFolder() throws IOException {
 		File folder = new File("target/test-export/same-folder");
@@ -144,7 +147,6 @@ public class HtmlReportExporterTest {
 				StandardCopyOption.REPLACE_EXISTING);
 
 		Report rep = new Report("r-img", "Same Folder Test");
-		// kenh lezanta -> den prepei na vgalei adeio <p></p>
 		rep.addInfoUnit(new ImageInfoUnit("No Caption Pic", null, picInSameFolder.getPath(), "   "));
 
 		String outPath = new File(folder, "same.html").getPath();
@@ -159,20 +161,39 @@ public class HtmlReportExporterTest {
 		assertFalse(html.contains("<p>"));
 	}
 
+	// elegxei anuparkth h katestrammenh eikona -> prepei na petaksei IOException
 	@Test
-	public void testMissingImageThrowsIOException() {
+	public void testMissingOrCorruptedImageThrowsIOException() throws IOException {
 		Report rep = new Report("r-bad-img", "Missing Pic");
 		rep.addInfoUnit(new ImageInfoUnit("Ghost", null, "target/test-export/does-not-exist.png", "cap"));
 
-		boolean threwIo = false;
+		boolean threwIo1 = false;
 		try {
-			exporter.export(rep, "target/test-export/bad.html");
+			exporter.export(rep, "target/test-export/bad1.html");
 		} catch (IOException e) {
-			threwIo = true;
+			threwIo1 = true;
 		}
-		assertTrue(threwIo);
+		assertTrue(threwIo1);
+
+		// katestrammeno arxeio .png me aplo keimeno mesa
+		File broken = new File("target/test-export/corrupted.png");
+		broken.getParentFile().mkdirs();
+		Files.writeString(broken.toPath(), "fake broken image data");
+
+		Report rep2 = new Report("r-broken-img", "Corrupted Pic");
+		rep2.addInfoUnit(new ImageInfoUnit("Broken", null, broken.getPath(), "cap"));
+
+		boolean threwIo2 = false;
+		try {
+			exporter.export(rep2, "target/test-export/bad2.html");
+		} catch (IOException e) {
+			threwIo2 = true;
+		}
+		assertTrue(threwIo2);
+		broken.delete();
 	}
 
+	// elegxei eidika symvola HTML (<, >, &, ") gia na mhn xalane ton kwdika ths selidas
 	@Test
 	public void testHtmlSpecialCharactersAreEscaped() throws IOException {
 		Report rep = new Report("r-esc", "Report <1> & \"Test\"");
@@ -184,7 +205,6 @@ public class HtmlReportExporterTest {
 
 		String html = Files.readString(new File(outPath).toPath());
 
-		// den prepei na yparxei sketo <script> mesa sto html!
 		assertFalse(html.contains("<script>"));
 		assertTrue(html.contains("&lt;script&gt;"));
 		assertTrue(html.contains("5 &gt; 3 &amp; 2 &lt; 4"));

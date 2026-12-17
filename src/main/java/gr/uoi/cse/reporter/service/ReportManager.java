@@ -5,6 +5,7 @@ import java.util.List;
 
 import gr.uoi.cse.reporter.export.HtmlReportExporter;
 import gr.uoi.cse.reporter.export.IReportExporter;
+import gr.uoi.cse.reporter.export.PowerPointReportExporter;
 import gr.uoi.cse.reporter.input.port.IReportManager;
 import gr.uoi.cse.reporter.input.request.AddImageInfoUnitRequest;
 import gr.uoi.cse.reporter.input.request.AddTableInfoUnitRequest;
@@ -25,8 +26,10 @@ import gr.uoi.cse.reporter.input.result.ReportListResult;
 import gr.uoi.cse.reporter.input.result.ReportSummary;
 import gr.uoi.cse.reporter.model.InfoUnit;
 import gr.uoi.cse.reporter.model.Report;
+import gr.uoi.cse.reporter.storage.DuplicateReportException;
 import gr.uoi.cse.reporter.storage.IReportRepository;
 import gr.uoi.cse.reporter.storage.InMemoryReportRepository;
+import gr.uoi.cse.reporter.storage.ReportNotFoundException;
 
 public class ReportManager implements IReportManager {
 
@@ -39,12 +42,11 @@ public class ReportManager implements IReportManager {
 		this.repo = new InMemoryReportRepository();
 		this.unitFactory = new InfoUnitFactory();
 		this.htmlExporter = new HtmlReportExporter();
-		// otan to teleiwsei to allo paidi vazoume new PowerPointReportExporter()
-		this.pptExporter = null;
+		this.pptExporter = new PowerPointReportExporter();
 	}
 
 	public ReportManager(IReportRepository repo) {
-		this(repo, new HtmlReportExporter(), null);
+		this(repo, new HtmlReportExporter(), new PowerPointReportExporter());
 	}
 
 	public ReportManager(IReportRepository repo, IReportExporter htmlExporter, IReportExporter pptExporter) {
@@ -72,10 +74,15 @@ public class ReportManager implements IReportManager {
 			return OperationResult.failure(ErrorCode.DUPLICATE_REPORT_NAME, "Report name already exists.");
 		}
 
-		Report newReport = new Report(name);
-		repo.add(newReport);
-
-		return OperationResult.success("Report created.");
+		try {
+			Report newReport = new Report(name);
+			repo.add(newReport);
+			return OperationResult.success("Report created.");
+		} catch (DuplicateReportException e) {
+			return OperationResult.failure(ErrorCode.DUPLICATE_REPORT_NAME, "Report already exists.");
+		} catch (IllegalArgumentException e) {
+			return OperationResult.failure(ErrorCode.INVALID_INPUT, e.getMessage());
+		}
 	}
 
 	public ReportListResult getReports() {
@@ -133,6 +140,8 @@ public class ReportManager implements IReportManager {
 			return OperationResult.success("Title added.");
 		} catch (IllegalArgumentException e) {
 			return OperationResult.failure(ErrorCode.INVALID_INFO_UNIT_DATA, e.getMessage());
+		} catch (ReportNotFoundException e) {
+			return OperationResult.failure(ErrorCode.REPORT_NOT_FOUND, "Report not found.");
 		}
 	}
 
@@ -153,6 +162,8 @@ public class ReportManager implements IReportManager {
 			return OperationResult.success("Text added.");
 		} catch (IllegalArgumentException e) {
 			return OperationResult.failure(ErrorCode.INVALID_INFO_UNIT_DATA, e.getMessage());
+		} catch (ReportNotFoundException e) {
+			return OperationResult.failure(ErrorCode.REPORT_NOT_FOUND, "Report not found.");
 		}
 	}
 
@@ -173,6 +184,8 @@ public class ReportManager implements IReportManager {
 			return OperationResult.success("Image added.");
 		} catch (IllegalArgumentException e) {
 			return OperationResult.failure(ErrorCode.INVALID_INFO_UNIT_DATA, e.getMessage());
+		} catch (ReportNotFoundException e) {
+			return OperationResult.failure(ErrorCode.REPORT_NOT_FOUND, "Report not found.");
 		}
 	}
 
@@ -193,6 +206,8 @@ public class ReportManager implements IReportManager {
 			return OperationResult.success("Table added.");
 		} catch (IllegalArgumentException e) {
 			return OperationResult.failure(ErrorCode.INVALID_INFO_UNIT_DATA, e.getMessage());
+		} catch (ReportNotFoundException e) {
+			return OperationResult.failure(ErrorCode.REPORT_NOT_FOUND, "Report not found.");
 		}
 	}
 
@@ -212,8 +227,12 @@ public class ReportManager implements IReportManager {
 			return OperationResult.failure(ErrorCode.INFO_UNIT_NOT_FOUND, "InfoUnit not found.");
 		}
 
-		repo.update(found);
-		return OperationResult.success("InfoUnit removed.");
+		try {
+			repo.update(found);
+			return OperationResult.success("InfoUnit removed.");
+		} catch (ReportNotFoundException e) {
+			return OperationResult.failure(ErrorCode.REPORT_NOT_FOUND, "Report not found.");
+		}
 	}
 
 	public ExportResult exportReport(ExportReportRequest req) {

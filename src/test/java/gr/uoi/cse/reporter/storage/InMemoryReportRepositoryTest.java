@@ -2,209 +2,226 @@ package gr.uoi.cse.reporter.storage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import gr.uoi.cse.reporter.model.Report;
-import gr.uoi.cse.reporter.model.TextInfoUnit;
-import gr.uoi.cse.reporter.model.TitleInfoUnit;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import gr.uoi.cse.reporter.model.ImageInfoUnit;
+import gr.uoi.cse.reporter.model.Report;
+import gr.uoi.cse.reporter.model.TableInfoUnit;
+import gr.uoi.cse.reporter.model.TextInfoUnit;
+import gr.uoi.cse.reporter.model.TitleInfoUnit;
+
 public class InMemoryReportRepositoryTest {
 
-    private IReportRepository repository;
+	private IReportRepository repository;
 
-    @BeforeEach
-    public void setUp() {
-        repository = new InMemoryReportRepository();
-    }
+	@BeforeEach
+	public void setUp() {
+		repository = new InMemoryReportRepository();
+	}
 
-    @Test
-    public void newRepositoryIsEmpty() {
-        assertEquals(0, repository.count());
-        assertTrue(repository.findAll().isEmpty());
-    }
+	// elegxei oti se teleiws adeio repo kamia methodos den skaei me null h kena
+	@Test
+	public void testEmptyRepositoryOperationsNeverCrash() {
+		assertEquals(0, repository.count());
+		assertTrue(repository.findAll().isEmpty());
+		assertNull(repository.findById("r-1"));
+		assertNull(repository.findById(null));
+		assertNull(repository.findById("   "));
+		assertTrue(repository.findByName("Climate").isEmpty());
+		assertFalse(repository.existsById("r-1"));
+		assertFalse(repository.deleteById("r-1"));
+	}
 
-    @Test
-    public void addAndFindById() {
-        Report report = new Report("r-1", "Climate");
-        repository.add(report);
+	// elegxei oti apothikeuontai swsta kai ta 4 eidh InfoUnits sth seira pou mpikan
+	@Test
+	public void testAddPreservesAllUnitTypesAndOrder() {
+		Report report = new Report("r-1", "Climate");
+		TitleInfoUnit u1 = new TitleInfoUnit("u-1", "Intro", Arrays.asList("a"));
+		TextInfoUnit u2 = new TextInfoUnit("u-2", "Body", Arrays.asList("b"), "text");
+		ImageInfoUnit u3 = new ImageInfoUnit("u-3", "Pic", null, "chart.png", "cap");
+		TableInfoUnit u4 = new TableInfoUnit("u-4", "Tab", null, new String[][] { { "H1", "H2" }, { "1", "2" } });
 
-        Report found = repository.findById("r-1");
-        assertNotNull(found);
-        assertEquals("r-1", found.getId());
-        assertEquals("Climate", found.getName());
-        assertEquals(1, repository.count());
-        assertTrue(repository.existsById("r-1"));
-    }
+		report.addInfoUnit(u1);
+		report.addInfoUnit(u2);
+		report.addInfoUnit(u3);
+		report.addInfoUnit(u4);
+		repository.add(report);
 
-    @Test
-    public void addPreservesInfoUnitsAndOrder() {
-        Report report = new Report("r-1", "Climate");
-        TitleInfoUnit u1 = new TitleInfoUnit("u-1", "Intro", null);
-        TextInfoUnit u2 = new TextInfoUnit("u-2", "Body", null, "text");
-        report.addInfoUnit(u1);
-        report.addInfoUnit(u2);
-        repository.add(report);
+		Report loaded = repository.findById("r-1");
+		assertNotNull(loaded);
+		assertEquals("r-1", loaded.getId());
+		assertEquals("Climate", loaded.getName());
+		assertEquals(4, loaded.getInfoUnitCount());
+		assertEquals(Arrays.asList(u1, u2, u3, u4), loaded.getInfoUnits());
+	}
 
-        Report loaded = repository.findById("r-1");
-        assertEquals(2, loaded.getInfoUnitCount());
-        assertEquals(u1, loaded.getInfoUnits().get(0));
-        assertEquals(u2, loaded.getInfoUnits().get(1));
-    }
+	// elegxei oti to add(null) kai to diplo id petane ta swsta exceptions xwris na xalasoun to palio report
+	@Test
+	public void testAddNullAndDuplicateIdThrowAndKeepOriginal() {
+		boolean nullErr = false;
+		try {
+			repository.add(null);
+		} catch (IllegalArgumentException e) {
+			nullErr = true;
+		}
+		assertTrue(nullErr);
 
-    @Test
-    public void addNullThrows() {
-        assertThrows(IllegalArgumentException.class, () -> repository.add(null));
-    }
+		Report first = new Report("r-1", "First");
+		first.addInfoUnit(new TitleInfoUnit("u-1", "KeepMe", null));
+		repository.add(first);
 
-    @Test
-    public void addDuplicateIdThrowsAndKeepsOriginal() {
-        repository.add(new Report("r-1", "First"));
-        DuplicateReportException ex = assertThrows(DuplicateReportException.class,
-                () -> repository.add(new Report("r-1", "Second")));
-        assertEquals("r-1", ex.getReportId());
-        assertEquals(1, repository.count());
-        assertEquals("First", repository.findById("r-1").getName());
-    }
+		// idio id me allo onoma -> petaei DuplicateReportException kai krataei to prwto athikto
+		String dupId = null;
+		try {
+			repository.add(new Report("r-1", "Second"));
+		} catch (DuplicateReportException ex) {
+			dupId = ex.getReportId();
+		}
+		assertEquals("r-1", dupId);
+		assertEquals(1, repository.count());
+		assertEquals("First", repository.findById("r-1").getName());
+		assertEquals(1, repository.findById("r-1").getInfoUnitCount());
+	}
 
-    @Test
-    public void findByIdWithNullBlankOrUnknownIdReturnsNull() {
-        repository.add(new Report("r-1", "Climate"));
-        assertNull(repository.findById(null));
-        assertNull(repository.findById(""));
-        assertNull(repository.findById("   "));
-        assertNull(repository.findById("missing"));
-    }
+	// elegxei anazhthsh me id kai me onoma (kefalaia/mikra kai kena spaces)
+	@Test
+	public void testFindByIdAndFindByNameExtremeInputs() {
+		repository.add(new Report("r-1", "  Climate  "));
+		repository.add(new Report("r-2", "climate"));
+		repository.add(new Report("r-3", "Other"));
 
-    @Test
-    public void findAllReturnsInsertionOrder() {
-        repository.add(new Report("r-3", "C"));
-        repository.add(new Report("r-1", "A"));
-        repository.add(new Report("r-2", "B"));
+		// findById me kena, null h spaces gyro apo yparkto id
+		assertNull(repository.findById(null));
+		assertNull(repository.findById(""));
+		assertNull(repository.findById("   "));
+		assertNull(repository.findById("  r-1  "));
+		assertNull(repository.findById("missing"));
 
-        assertEquals(3, repository.findAll().size());
-        assertEquals("r-3", repository.findAll().get(0).getId());
-        assertEquals("r-1", repository.findAll().get(1).getId());
-        assertEquals("r-2", repository.findAll().get(2).getId());
-    }
+		// findByName agnoei kefalaia/mikra kai kena gyro gyro
+		List<Report> found = repository.findByName("  CLIMATE ");
+		assertEquals(2, found.size());
+		assertEquals("r-1", found.get(0).getId());
+		assertEquals("r-2", found.get(1).getId());
 
-    @Test
-    public void findAllReturnsASnapshotNotTheInternalCollection() {
-        repository.add(new Report("r-1", "A"));
-        var all = repository.findAll();
+		assertTrue(repository.findByName(null).isEmpty());
+		assertTrue(repository.findByName("").isEmpty());
+		assertTrue(repository.findByName("   ").isEmpty());
+		assertTrue(repository.findByName("Clim").isEmpty());
+	}
 
-        all.clear();
-        assertEquals(1, repository.count());
-        assertEquals(1, repository.findAll().size());
+	// elegxei oti to repo krataei antigrafa wste na mhn allazei tipota kryfa xwris update()
+	@Test
+	public void testDeepCopyIsolationAcrossAddUpdateAndAllFindMethods() {
+		Report original = new Report("r-1", "A");
+		repository.add(original);
 
-        repository.add(new Report("r-2", "B"));
-        assertEquals(0, all.size());
-        assertEquals(2, repository.findAll().size());
-    }
+		// 1. allagh sto original META to add den epireazei to repo
+		original.addInfoUnit(new TitleInfoUnit("u-1", "Intro", null));
+		assertEquals(0, repository.findById("r-1").getInfoUnitCount());
 
-    @Test
-    public void findByNameIgnoresCaseAndWhitespace() {
-        repository.add(new Report("r-1", "Climate"));
-        repository.add(new Report("r-2", "climate"));
-        repository.add(new Report("r-3", "Other"));
+		// 2. allagh sto antikeimeno pou gyrnaei to findById xwris update den epireazei to repo
+		Report fromById = repository.findById("r-1");
+		fromById.addInfoUnit(new TitleInfoUnit("u-2", "Intro2", null));
+		assertEquals(0, repository.findById("r-1").getInfoUnitCount());
 
-        var found = repository.findByName("  CLIMATE ");
-        assertEquals(2, found.size());
-        assertEquals("r-1", found.get(0).getId());
-        assertEquals("r-2", found.get(1).getId());
-    }
+		// 3. allagh sto antikeimeno kai sth lista tou findAll() den epireazei to repo
+		List<Report> all = repository.findAll();
+		all.get(0).addInfoUnit(new TitleInfoUnit("u-3", "Intro3", null));
+		all.clear();
+		assertEquals(1, repository.count());
+		assertEquals(0, repository.findById("r-1").getInfoUnitCount());
 
-    @Test
-    public void findByNameEdgeCases() {
-        repository.add(new Report("r-1", "Climate"));
-        assertTrue(repository.findByName(null).isEmpty());
-        assertTrue(repository.findByName(" ").isEmpty());
-        assertTrue(repository.findByName("Clim").isEmpty());
-    }
+		// 4. allagh sto antikeimeno tou findByName() den epireazei to repo
+		List<Report> byName = repository.findByName("A");
+		byName.get(0).addInfoUnit(new TitleInfoUnit("u-4", "Intro4", null));
+		assertEquals(0, repository.findById("r-1").getInfoUnitCount());
 
-    @Test
-    public void updateReplacesStoredStateAndKeepsPosition() {
-        repository.add(new Report("r-1", "A"));
-        repository.add(new Report("r-2", "B"));
+		// 5. allagh sto antikeimeno META to update() den mpainei kryfa sto repo
+		Report toUpdate = repository.findById("r-1");
+		toUpdate.addInfoUnit(new TitleInfoUnit("u-ok", "Saved", null));
+		repository.update(toUpdate);
+		toUpdate.addInfoUnit(new TitleInfoUnit("u-sneaky", "NotSaved", null));
 
-        Report modified = repository.findById("r-1");
-        modified.addInfoUnit(new TitleInfoUnit("u-1", "Intro", null));
-        repository.update(modified);
+		assertEquals(1, repository.findById("r-1").getInfoUnitCount());
+	}
 
-        assertEquals(1, repository.findById("r-1").getInfoUnitCount());
-        assertEquals(2, repository.count());
-        assertEquals("r-1", repository.findAll().get(0).getId());
-    }
+	// elegxei to update se null/anuparkto report kai oti krataei th seira eisagwghs
+	@Test
+	public void testUpdateEdgeCasesAndKeepsInsertionOrder() {
+		boolean nullErr = false;
+		try {
+			repository.update(null);
+		} catch (IllegalArgumentException e) {
+			nullErr = true;
+		}
+		assertTrue(nullErr);
 
-    @Test
-    public void updateCanChangeName() {
-        repository.add(new Report("r-1", "Old"));
-        repository.update(new Report("r-1", "New"));
-        assertEquals("New", repository.findById("r-1").getName());
-        assertTrue(repository.findByName("Old").isEmpty());
-    }
+		String missingId = null;
+		try {
+			repository.update(new Report("missing-id", "X"));
+		} catch (ReportNotFoundException ex) {
+			missingId = ex.getReportId();
+		}
+		assertEquals("missing-id", missingId);
+		assertEquals(0, repository.count());
 
-    @Test
-    public void updateMissingOrNullThrows() {
-        assertThrows(IllegalArgumentException.class, () -> repository.update(null));
-        ReportNotFoundException ex = assertThrows(ReportNotFoundException.class,
-                () -> repository.update(new Report("missing", "X")));
-        assertEquals("missing", ex.getReportId());
-        assertEquals(0, repository.count());
-    }
+		// to update krataei th thesh tou report sth lista akoma ki an adeiasoume ta units tou
+		repository.add(new Report("r-3", "C"));
+		repository.add(new Report("r-1", "A"));
+		repository.add(new Report("r-2", "B"));
 
-    @Test
-    public void modifyingReportAfterAddDoesNotAffectStoredCopy() {
-        Report original = new Report("r-1", "A");
-        repository.add(original);
-        original.addInfoUnit(new TitleInfoUnit("u-1", "Intro", null));
+		Report mod = repository.findById("r-1");
+		mod.addInfoUnit(new TitleInfoUnit("u-1", "Slide 1", null));
+		repository.update(mod);
+		assertEquals(1, repository.findById("r-1").getInfoUnitCount());
 
-        assertEquals(0, repository.findById("r-1").getInfoUnitCount());
-    }
+		mod.removeInfoUnit("u-1");
+		repository.update(mod);
+		assertEquals(0, repository.findById("r-1").getInfoUnitCount());
 
-    @Test
-    public void modifyingReturnedReportDoesNotAffectStoredCopy() {
-        repository.add(new Report("r-1", "A"));
-        Report loaded = repository.findById("r-1");
-        loaded.addInfoUnit(new TitleInfoUnit("u-1", "Intro", null));
+		List<Report> ordered = repository.findAll();
+		assertEquals("r-3", ordered.get(0).getId());
+		assertEquals("r-1", ordered.get(1).getId());
+		assertEquals("r-2", ordered.get(2).getId());
+	}
 
-        assertEquals(0, repository.findById("r-1").getInfoUnitCount());
-        assertEquals(0, repository.findAll().get(0).getInfoUnitCount());
-    }
+	// elegxei existsById, deleteById (kai diplh diagrafh) kai ksana-eisagwgh sto telos
+	@Test
+	public void testDeleteExistsAndReAddOrderEdgeCases() {
+		repository.add(new Report("r-1", "A"));
+		repository.add(new Report("r-2", "B"));
+		repository.add(new Report("r-3", "C"));
 
-    @Test
-    public void deleteByIdRemovesReport() {
-        repository.add(new Report("r-1", "A"));
-        repository.add(new Report("r-2", "B"));
+		assertFalse(repository.existsById(null));
+		assertFalse(repository.existsById(""));
+		assertFalse(repository.existsById("   "));
+		assertFalse(repository.existsById("missing"));
 
-        assertTrue(repository.deleteById("r-1"));
-        assertFalse(repository.existsById("r-1"));
-        assertNull(repository.findById("r-1"));
-        assertEquals(1, repository.count());
-        assertFalse(repository.deleteById("r-1"));
-    }
+		assertFalse(repository.deleteById(null));
+		assertFalse(repository.deleteById(""));
+		assertFalse(repository.deleteById("   "));
+		assertFalse(repository.deleteById("missing"));
+		assertEquals(3, repository.count());
 
-    @Test
-    public void deleteByIdEdgeCases() {
-        repository.add(new Report("r-1", "A"));
-        assertFalse(repository.deleteById(null));
-        assertFalse(repository.deleteById(" "));
-        assertFalse(repository.deleteById("missing"));
-        assertEquals(1, repository.count());
-    }
+		// diagrafoume to mesaio (r-2) -> menoun r-1, r-3 kai 2h diagrafh dinei false
+		assertTrue(repository.deleteById("r-2"));
+		assertFalse(repository.deleteById("r-2"));
+		assertFalse(repository.existsById("r-2"));
+		assertNull(repository.findById("r-2"));
+		assertTrue(repository.findByName("B").isEmpty());
+		assertEquals(2, repository.count());
 
-    @Test
-    public void canReAddAfterDelete() {
-        repository.add(new Report("r-1", "A"));
-        repository.deleteById("r-1");
-        repository.add(new Report("r-1", "A again"));
-        assertEquals("A again", repository.findById("r-1").getName());
-    }
-
-    @Test
-    public void existsByIdEdgeCases() {
-        assertFalse(repository.existsById(null));
-        assertFalse(repository.existsById(""));
-        assertFalse(repository.existsById("missing"));
-    }
+		// ksana-prosthetoume to r-2 -> mpainei sto telos (r-1, r-3, r-2)
+		repository.add(new Report("r-2", "B again"));
+		List<Report> all = repository.findAll();
+		assertEquals(3, all.size());
+		assertEquals("r-1", all.get(0).getId());
+		assertEquals("r-3", all.get(1).getId());
+		assertEquals("r-2", all.get(2).getId());
+		assertEquals("B again", repository.findById("r-2").getName());
+	}
 }

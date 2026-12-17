@@ -39,7 +39,7 @@ public class ReporterServiceTest {
 	private static final String SAMPLE_IMG = "src/main/resources/sample_input/temperature-chart.png";
 	private static final String SAMPLE_TSV = "src/main/resources/sample_input/AtmoCO2Monthly.tsv";
 
-	// mikros exporter pou petaei panta sfalma gia na doume an krassarei to export
+	// pseytikos exporter pou petaei panta IOException gia na doume an krassarei to ReportManager
 	private static class BrokenExporter implements IReportExporter {
 		public void export(Report report, String outputPath) throws IOException {
 			throw new IOException("Disk error");
@@ -51,6 +51,7 @@ public class ReporterServiceTest {
 		manager = new ReportManager();
 	}
 
+	// voithitikh methodos pou ftiaxnei report kai gyrnaei to id tou
 	private String createAndGetId(String name) {
 		OperationResult res = manager.createReport(new CreateReportRequest(name));
 		assertTrue(res.isSuccessful());
@@ -63,9 +64,9 @@ public class ReporterServiceTest {
 		return null;
 	}
 
+	// elegxei dhmiourgia report me null, kena onomata kai diplo onoma (akoma kai me kefalaia/spaces)
 	@Test
 	public void testCreateReportExtremeCases() {
-		// null request kai kena onomata
 		OperationResult r1 = manager.createReport(null);
 		assertFalse(r1.isSuccessful());
 		assertEquals(ErrorCode.INVALID_INPUT, r1.getErrorCode());
@@ -90,6 +91,7 @@ public class ReporterServiceTest {
 		assertEquals(1, manager.getReports().getReports().size());
 	}
 
+	// elegxei getReportContents me null request, keno id kai anuparkto reportId
 	@Test
 	public void testGetReportContentsEdgeCases() {
 		ReportContentsResult c1 = manager.getReportContents(null);
@@ -105,6 +107,7 @@ public class ReporterServiceTest {
 		assertEquals(ErrorCode.REPORT_NOT_FOUND, c3.getErrorCode());
 	}
 
+	// elegxei prosthikh kai twn 4 InfoUnits otan to request einai null h to report den yparxei
 	@Test
 	public void testAddUnitsWithNullRequestOrMissingReport() {
 		assertEquals(ErrorCode.INVALID_INPUT, manager.addTitleInfoUnit(null).getErrorCode());
@@ -112,27 +115,31 @@ public class ReporterServiceTest {
 		assertEquals(ErrorCode.INVALID_INPUT, manager.addImageInfoUnit(null).getErrorCode());
 		assertEquals(ErrorCode.INVALID_INPUT, manager.addTableInfoUnit(null).getErrorCode());
 
-		assertEquals(ErrorCode.INVALID_INPUT,
-				manager.addTitleInfoUnit(new AddTitleInfoUnitRequest("", "Title", null)).getErrorCode());
+		OperationResult emptyIdRes = manager.addTitleInfoUnit(new AddTitleInfoUnitRequest("", "Title", null));
+		assertEquals(ErrorCode.INVALID_INPUT, emptyIdRes.getErrorCode());
 
-		// anuparkto report id
-		assertEquals(ErrorCode.REPORT_NOT_FOUND,
-				manager.addTitleInfoUnit(new AddTitleInfoUnitRequest("missing", "Title", null)).getErrorCode());
-		assertEquals(ErrorCode.REPORT_NOT_FOUND,
-				manager.addTextInfoUnit(new AddTextInfoUnitRequest("missing", "Title", null, "Body")).getErrorCode());
-		assertEquals(ErrorCode.REPORT_NOT_FOUND,
-				manager.addImageInfoUnit(new AddImageInfoUnitRequest("missing", "Title", null, SAMPLE_IMG, "cap")).getErrorCode());
+		// anuparkto report id kai sta 4 eidh
+		OperationResult m1 = manager.addTitleInfoUnit(new AddTitleInfoUnitRequest("missing", "Title", null));
+		assertEquals(ErrorCode.REPORT_NOT_FOUND, m1.getErrorCode());
+
+		OperationResult m2 = manager.addTextInfoUnit(new AddTextInfoUnitRequest("missing", "Title", null, "Body"));
+		assertEquals(ErrorCode.REPORT_NOT_FOUND, m2.getErrorCode());
+
+		OperationResult m3 = manager.addImageInfoUnit(
+				new AddImageInfoUnitRequest("missing", "Title", null, SAMPLE_IMG, "cap"));
+		assertEquals(ErrorCode.REPORT_NOT_FOUND, m3.getErrorCode());
 
 		String[][] validTable = { { "A", "B" }, { "1", "2" } };
-		assertEquals(ErrorCode.REPORT_NOT_FOUND,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest("missing", "Title", null, validTable)).getErrorCode());
+		OperationResult m4 = manager.addTableInfoUnit(
+				new AddTableInfoUnitRequest("missing", "Title", null, validTable));
+		assertEquals(ErrorCode.REPORT_NOT_FOUND, m4.getErrorCode());
 	}
 
+	// elegxei Title kai Text me kenous titlous/keimena kai vromika tags
 	@Test
 	public void testAddTitleAndTextExtremeData() {
 		String id = createAndGetId("Text Test");
 
-		// kenos titlos h keno keimeno
 		OperationResult t1 = manager.addTitleInfoUnit(new AddTitleInfoUnitRequest(id, "   ", null));
 		assertFalse(t1.isSuccessful());
 		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, t1.getErrorCode());
@@ -152,25 +159,30 @@ public class ReporterServiceTest {
 		assertEquals(1, manager.getReportContents(new GetReportContentsRequest(id)).getInfoUnits().size());
 	}
 
+	// elegxei oles tis pagides eikonas: anuparkth, .tsv, fakelos .png, 0 bytes kai xalasmeno .png!
 	@Test
 	public void testAddImageExtremeCases() throws IOException {
 		String id = createAndGetId("Image Test");
 
 		// keno path kai anuparkto arxeio
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addImageInfoUnit(new AddImageInfoUnitRequest(id, "Img", null, "  ", "cap")).getErrorCode());
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addImageInfoUnit(new AddImageInfoUnitRequest(id, "Img", null, "target/no_such_pic.png", "cap")).getErrorCode());
+		OperationResult im1 = manager.addImageInfoUnit(new AddImageInfoUnitRequest(id, "Img", null, "  ", "cap"));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im1.getErrorCode());
+
+		OperationResult im2 = manager.addImageInfoUnit(
+				new AddImageInfoUnitRequest(id, "Img", null, "target/no_such_pic.png", "cap"));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im2.getErrorCode());
 
 		// yparkto arxeio pou omws DEN einai eikona (.tsv)
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addImageInfoUnit(new AddImageInfoUnitRequest(id, "Img", null, SAMPLE_TSV, "cap")).getErrorCode());
+		OperationResult im3 = manager.addImageInfoUnit(
+				new AddImageInfoUnitRequest(id, "Img", null, SAMPLE_TSV, "cap"));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im3.getErrorCode());
 
-		// fakelos pou exei onoma .png anti gia kanoniko arxeio!
+		// fakelos pou exei onoma .png anti gia kanoniko arxeio
 		File fakeDir = new File("target/test-temp/fakeDir.png");
 		fakeDir.mkdirs();
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addImageInfoUnit(new AddImageInfoUnitRequest(id, "Img", null, fakeDir.getPath(), "cap")).getErrorCode());
+		OperationResult im4 = manager.addImageInfoUnit(
+				new AddImageInfoUnitRequest(id, "Img", null, fakeDir.getPath(), "cap"));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im4.getErrorCode());
 		fakeDir.delete();
 
 		// adeio arxeio 0 bytes me katalhksh .png
@@ -180,9 +192,18 @@ public class ReporterServiceTest {
 			emptyImg.delete();
 		}
 		emptyImg.createNewFile();
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addImageInfoUnit(new AddImageInfoUnitRequest(id, "Img", null, emptyImg.getPath(), "cap")).getErrorCode());
+		OperationResult im5 = manager.addImageInfoUnit(
+				new AddImageInfoUnitRequest(id, "Img", null, emptyImg.getPath(), "cap"));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im5.getErrorCode());
 		emptyImg.delete();
+
+		// katestrammeno arxeio .png pou exei mesa aplo keimeno anti gia eikona!
+		File brokenImg = new File("target/test-temp/corrupted.png");
+		Files.writeString(brokenImg.toPath(), "this is not real png bytes");
+		OperationResult im6 = manager.addImageInfoUnit(
+				new AddImageInfoUnitRequest(id, "Img", null, brokenImg.getPath(), "cap"));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im6.getErrorCode());
+		brokenImg.delete();
 
 		// kanonikh eikona me kena sto path kai null caption prepei na douleuei
 		OperationResult ok = manager.addImageInfoUnit(
@@ -190,37 +211,41 @@ public class ReporterServiceTest {
 		assertTrue(ok.isSuccessful());
 	}
 
+	// elegxei olous tous lathos pinakes (null, adeios, kenh epikefalida, asynepeis sthles)
 	@Test
 	public void testAddTableExtremeCases() {
 		String id = createAndGetId("Table Test");
 
-		// null pinakas kai adeios pinakas
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, null)).getErrorCode());
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, new String[0][0])).getErrorCode());
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, new String[][] { {} })).getErrorCode());
+		OperationResult tb1 = manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, null));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, tb1.getErrorCode());
+
+		OperationResult tb2 = manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, new String[0][0]));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, tb2.getErrorCode());
+
+		OperationResult tb3 = manager.addTableInfoUnit(
+				new AddTableInfoUnitRequest(id, "T", null, new String[][] { {} }));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, tb3.getErrorCode());
 
 		// kenh epikefalida sthlhs
 		String[][] blankHeader = { { "Col1", "   " }, { "1", "2" } };
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, blankHeader)).getErrorCode());
+		OperationResult tb4 = manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, blankHeader));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, tb4.getErrorCode());
 
 		// null grammh dedomenwn
 		String[][] nullRow = { { "Col1", "Col2" }, null };
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, nullRow)).getErrorCode());
+		OperationResult tb5 = manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, nullRow));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, tb5.getErrorCode());
 
 		// asynephs pinakas: 2 sthles sthn arxh, 1 sthlh sth 2h grammh
 		String[][] badCols = { { "Col1", "Col2" }, { "OnlyOne" } };
-		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA,
-				manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, badCols)).getErrorCode());
+		OperationResult tb6 = manager.addTableInfoUnit(new AddTableInfoUnitRequest(id, "T", null, badCols));
+		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, tb6.getErrorCode());
 
-		// tipota apo ta lathos tables den prepei na mphke sto report
+		// kanenas lathos pinakas den prepei na mphke sto report
 		assertEquals(0, manager.getReportContents(new GetReportContentsRequest(id)).getInfoUnits().size());
 	}
 
+	// elegxei diagrafh InfoUnit (anuparkto report, anuparkto unit kai diplh diagrafh)
 	@Test
 	public void testRemoveInfoUnitEdgeCases() {
 		String id = createAndGetId("Remove Test");
@@ -228,9 +253,12 @@ public class ReporterServiceTest {
 		String unitId = manager.getReportContents(new GetReportContentsRequest(id)).getInfoUnits().get(0).getId();
 
 		assertEquals(ErrorCode.INVALID_INPUT, manager.removeInfoUnit(null).getErrorCode());
-		assertEquals(ErrorCode.INVALID_INPUT, manager.removeInfoUnit(new RemoveInfoUnitRequest(id, " ")).getErrorCode());
-		assertEquals(ErrorCode.REPORT_NOT_FOUND, manager.removeInfoUnit(new RemoveInfoUnitRequest("wrong", unitId)).getErrorCode());
-		assertEquals(ErrorCode.INFO_UNIT_NOT_FOUND, manager.removeInfoUnit(new RemoveInfoUnitRequest(id, "wrong-unit")).getErrorCode());
+		assertEquals(ErrorCode.INVALID_INPUT,
+				manager.removeInfoUnit(new RemoveInfoUnitRequest(id, " ")).getErrorCode());
+		assertEquals(ErrorCode.REPORT_NOT_FOUND,
+				manager.removeInfoUnit(new RemoveInfoUnitRequest("wrong", unitId)).getErrorCode());
+		assertEquals(ErrorCode.INFO_UNIT_NOT_FOUND,
+				manager.removeInfoUnit(new RemoveInfoUnitRequest(id, "wrong-unit")).getErrorCode());
 
 		// 1h diagrafh petyxainei, 2h fora gia to idio unit dinei INFO_UNIT_NOT_FOUND
 		OperationResult firstTry = manager.removeInfoUnit(new RemoveInfoUnitRequest(id, unitId));
@@ -241,6 +269,7 @@ public class ReporterServiceTest {
 		assertEquals(ErrorCode.INFO_UNIT_NOT_FOUND, secondTry.getErrorCode());
 	}
 
+	// elegxei apotyxies sto export (lathos format, kena tags filtrou kai sfalma diskou IOException)
 	@Test
 	public void testExportFailureAndBrokenExporterCases() {
 		String id = createAndGetId("Export Fail Test");
@@ -255,15 +284,21 @@ public class ReporterServiceTest {
 				manager.exportReport(new ExportReportRequest("missing", ExportFormat.HTML, "target/test-temp/out.html")).getErrorCode());
 
 		// filtered export me kena/null tags
-		assertEquals(ErrorCode.INVALID_INPUT,
-				manager.exportFilteredReport(new ExportFilteredReportRequest(id, ExportFormat.HTML, null, "target/test-temp/out.html")).getErrorCode());
-		assertEquals(ErrorCode.INVALID_INPUT,
-				manager.exportFilteredReport(new ExportFilteredReportRequest(id, ExportFormat.HTML, Collections.emptyList(), "target/test-temp/out.html")).getErrorCode());
-		assertEquals(ErrorCode.INVALID_INPUT,
-				manager.exportFilteredReport(new ExportFilteredReportRequest(id, ExportFormat.HTML, Arrays.asList("  ", null), "target/test-temp/out.html")).getErrorCode());
+		ExportResult f1 = manager.exportFilteredReport(
+				new ExportFilteredReportRequest(id, ExportFormat.HTML, null, "target/test-temp/out.html"));
+		assertEquals(ErrorCode.INVALID_INPUT, f1.getErrorCode());
+
+		ExportResult f2 = manager.exportFilteredReport(new ExportFilteredReportRequest(
+				id, ExportFormat.HTML, Collections.emptyList(), "target/test-temp/out.html"));
+		assertEquals(ErrorCode.INVALID_INPUT, f2.getErrorCode());
+
+		ExportResult f3 = manager.exportFilteredReport(new ExportFilteredReportRequest(
+				id, ExportFormat.HTML, Arrays.asList("  ", null), "target/test-temp/out.html"));
+		assertEquals(ErrorCode.INVALID_INPUT, f3.getErrorCode());
 
 		// dokimh otan o exporter petaksei IOException na mhn krasarei alla na dwsei EXPORT_FAILED
-		ReportManager brokenManager = new ReportManager(new InMemoryReportRepository(), new BrokenExporter(), new BrokenExporter());
+		ReportManager brokenManager = new ReportManager(
+				new InMemoryReportRepository(), new BrokenExporter(), new BrokenExporter());
 		brokenManager.createReport(new CreateReportRequest("R1"));
 		String brokenRepId = brokenManager.getReports().getReports().get(0).getId();
 
@@ -273,6 +308,7 @@ public class ReporterServiceTest {
 		assertEquals(ErrorCode.EXPORT_FAILED, failedExp.getErrorCode());
 	}
 
+	// synolikos elegxos apo to Factory: vazei ta 4 eidh kai kanei export HTML & PPTX (oloklhro + me filtro)
 	@Test
 	public void testFullFlowAndFilteredExportKeepsOriginalIntact() throws IOException {
 		IReportManager api = ReportManagerFactory.createReportManager();
@@ -290,16 +326,27 @@ public class ReporterServiceTest {
 		String fullHtml = "target/test-temp/full-report.html";
 		String filteredHtml = "target/test-temp/filtered-report.html";
 		String emptyFilteredHtml = "target/test-temp/empty-filtered.html";
+		String fullPpt = "target/test-temp/full-report.pptx";
+		String filteredPpt = "target/test-temp/filtered-report.pptx";
 
 		ExportResult exp1 = api.exportReport(new ExportReportRequest(id, ExportFormat.HTML, fullHtml));
 		assertTrue(exp1.isSuccessful());
 		assertTrue(new File(fullHtml).exists());
+
+		ExportResult expPpt1 = api.exportReport(new ExportReportRequest(id, ExportFormat.POWERPOINT, fullPpt));
+		assertTrue(expPpt1.isSuccessful());
+		assertTrue(new File(fullPpt).exists());
 
 		ExportResult exp2 = api.exportFilteredReport(
 				new ExportFilteredReportRequest(id, ExportFormat.HTML, Arrays.asList("climate"), filteredHtml));
 		assertTrue(exp2.isSuccessful());
 		File f2 = new File(filteredHtml);
 		assertTrue(f2.exists());
+
+		ExportResult expPpt2 = api.exportFilteredReport(
+				new ExportFilteredReportRequest(id, ExportFormat.POWERPOINT, Arrays.asList("climate"), filteredPpt));
+		assertTrue(expPpt2.isSuccessful());
+		assertTrue(new File(filteredPpt).exists());
 
 		// koitame oti sto filtered arxeio mphkan MONO ta 2 me tag climate
 		String htmlText = Files.readString(f2.toPath());
