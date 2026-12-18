@@ -48,8 +48,7 @@ public class PowerPointReportExporterTest {
 		}
 		return sb.toString();
 	}
-
-	// voithitikh methodos pou diavazei tis shmeiwseis (notes) mias diafaneias
+// voithitikh methodos pou diavazei tanotes mias diafaneias
 	private String readNotesText(XSLFSlide slide) {
 		XSLFNotes notes = slide.getNotes();
 		if (notes == null) {
@@ -64,7 +63,7 @@ public class PowerPointReportExporterTest {
 		return sb.toString();
 	}
 
-	// elegxei oti null report h keno outputPath petane IllegalArgumentException
+	// elegxei oti null report h keno outputpath petane IllegalArgumentException
 	@Test
 	public void testNullReportAndBlankOutputPath() throws IOException {
 		Report rep = new Report("r-1", "Test Deck");
@@ -111,7 +110,7 @@ public class PowerPointReportExporterTest {
 		dir.delete();
 	}
 
-	// elegxei oti adeio Report ftiaxnei pptx me 1 diafaneia (to ekswfyllo)
+	// elenxei oti adeio Report ftiaxnei pptx me 1 diafaneia (to ekswfyllo)
 	@Test
 	public void testExportEmptyReportCreatesCoverSlide() throws IOException {
 		Report emptyRep = new Report("r-empty", "Empty Deck");
@@ -222,7 +221,7 @@ public class PowerPointReportExporterTest {
 		}
 	}
 
-	// elegxei oles tis xalasmenes eikones (anuparkth, fakelos, 0 bytes, .tsv, katestrammeno .png)
+	// elenxei oles tis xalasmenes eikones (anuparkth, fakelos, 0 bytes, .tsv, katestrammeno .png)
 	@Test
 	public void testInvalidImageCasesThrowIOExceptionAndLeaveNoBrokenFile() throws IOException {
 		// 1. anuparkth eikona -> den afhnei miso-grammeno arxeio pptx ston disko
@@ -271,7 +270,7 @@ public class PowerPointReportExporterTest {
 		assertTrue(err3);
 		emptyPic.delete();
 
-		// 4. arxeio pou den einai eikona (.tsv)
+		// 4 arxeio pou den einai eikona (.tsv)
 		Report r4 = new Report("r-bad4", "Bad 4");
 		r4.addInfoUnit(new ImageInfoUnit("TsvPic", null, SAMPLE_TSV, "cap"));
 		boolean err4 = false;

@@ -20,8 +20,6 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 
-
-
 public class HtmlReportExporter implements IReportExporter {
 	private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -47,7 +45,6 @@ public class HtmlReportExporter implements IReportExporter {
 				throw new IOException("Could not create output folder.");
 			}
 		}
-	
 		StringBuilder html = new StringBuilder();
 		appendDocumentHeader(html, report.getName());
 		
@@ -73,9 +70,7 @@ public class HtmlReportExporter implements IReportExporter {
 		    writer.write(html.toString());
 		}
 	}
-	
-	
-	private static void appendDocumentHeader(StringBuilder html, String documentTitle) {
+		private static void appendDocumentHeader(StringBuilder html, String documentTitle) {
 		html.append("<!doctype html>\n");
 		html.append("<html>\n");
 		html.append("<head>\n");
@@ -132,6 +127,8 @@ public class HtmlReportExporter implements IReportExporter {
 			html.append("</tr>\n");
 		}
 
+		
+		
 		html.append("</table>\n");
 		html.append("</section>\n");
 	}

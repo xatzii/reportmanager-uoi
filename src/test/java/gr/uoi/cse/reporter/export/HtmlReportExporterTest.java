@@ -27,7 +27,7 @@ public class HtmlReportExporterTest {
 		exporter = new HtmlReportExporter();
 	}
 
-	// elegxei oti null report h keno outputPath petane IllegalArgumentException
+	// elegxei oti null report h keno outputpath petane IllegalArgumentException
 	@Test
 	public void testNullReportAndBlankOutputPath() throws IOException {
 		Report rep = new Report("r-1", "Test Report");
@@ -57,7 +57,7 @@ public class HtmlReportExporterTest {
 		assertTrue(failed3);
 	}
 
-	// elegxei oti an dwsoume yparxonta fakelo anti gia arxeio .html petaei IOException
+	// elenxei oti an dwsoume yparxonta fakelo anti gia arxeio .html petaei IOException
 	@Test
 	public void testOutputPathIsDirectoryThrowsIOException() {
 		Report rep = new Report("r-1", "Dir Test");
@@ -76,7 +76,7 @@ public class HtmlReportExporterTest {
 		dir.delete();
 	}
 
-	// elegxei eksagwgh adeiou report (0 diafaneies)
+	// elenxei eksagwgh adeiou report (0 diafaneies)
 	@Test
 	public void testExportEmptyReport() throws IOException {
 		Report emptyRep = new Report("r-empty", "Empty Report");
@@ -127,7 +127,7 @@ public class HtmlReportExporterTest {
 		assertTrue(html.contains("<td>14.2</td>"));
 		assertTrue(html.contains("<p>My caption</p>"));
 
-		// elegxos oti krathse akrivws th seira pou mpikan
+		// elenxos oti krathse akrivws th seira pou mpikan
 		int p1 = html.indexOf("First Title");
 		int p2 = html.indexOf("Second Text");
 		int p3 = html.indexOf("Third Table");
@@ -137,7 +137,7 @@ public class HtmlReportExporterTest {
 		assertTrue(p3 < p4);
 	}
 
-	// elegxei eikona xwris lezanta kai eikona pou einai hdh ston idio fakelo me to html
+	// elexei eikona xwris lezanta kai eikona pou einai hdh ston idio fakelo me to html
 	@Test
 	public void testImageWithBlankCaptionAndAlreadyInOutputFolder() throws IOException {
 		File folder = new File("target/test-export/same-folder");
@@ -161,7 +161,7 @@ public class HtmlReportExporterTest {
 		assertFalse(html.contains("<p>"));
 	}
 
-	// elegxei anuparkth h katestrammenh eikona -> prepei na petaksei IOException
+	// elenxei anuparkth h katestrammenh eikona , prepei na petaksei IOException
 	@Test
 	public void testMissingOrCorruptedImageThrowsIOException() throws IOException {
 		Report rep = new Report("r-bad-img", "Missing Pic");
@@ -193,7 +193,7 @@ public class HtmlReportExporterTest {
 		broken.delete();
 	}
 
-	// elegxei eidika symvola HTML (<, >, &, ") gia na mhn xalane ton kwdika ths selidas
+	// elegxei eidika symvola html (<, >, &, ") gia na mhn xalane ton kwdika ths selidas
 	@Test
 	public void testHtmlSpecialCharactersAreEscaped() throws IOException {
 		Report rep = new Report("r-esc", "Report <1> & \"Test\"");

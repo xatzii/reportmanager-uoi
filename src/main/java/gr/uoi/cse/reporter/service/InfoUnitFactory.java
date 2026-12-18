@@ -34,7 +34,7 @@ public class InfoUnitFactory {
 			throw new IllegalArgumentException("Invalid image data.");
 		}
 
-		String cleanPath = imagePath.trim();
+		String cleanPath = imagePath.trim();//bgazw keno
 
 		// tsekaroume an yparxei to arxeio ston disko, den einai adeio kai exei swsth katalhksh
 		File img = new File(cleanPath);
@@ -71,7 +71,6 @@ public class InfoUnitFactory {
 				throw new IllegalArgumentException("Table header cannot be empty.");
 			}
 		}
-
-		return new TableInfoUnit(title.trim(), tags, tableData);
+			return new TableInfoUnit(title.trim(), tags, tableData);
 	}
 }
