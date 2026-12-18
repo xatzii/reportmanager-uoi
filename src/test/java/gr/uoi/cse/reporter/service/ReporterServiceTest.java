@@ -135,7 +135,7 @@ public class ReporterServiceTest {
 		assertEquals(ErrorCode.REPORT_NOT_FOUND, m4.getErrorCode());
 	}
 
-	// elegxei Title kai Text me kenous titlous/keimena kai vromika tags
+	// eleei title kai Text me kenous titlous/keimena kai vromika tags
 	@Test
 	public void testAddTitleAndTextExtremeData() {
 		String id = createAndGetId("Text Test");
@@ -159,7 +159,7 @@ public class ReporterServiceTest {
 		assertEquals(1, manager.getReportContents(new GetReportContentsRequest(id)).getInfoUnits().size());
 	}
 
-	// elegxei oles tis pagides eikonas: anuparkth, .tsv, fakelos .png, 0 bytes kai xalasmeno .png!
+	// elenxei oles tis pagides eikonas: anuparkth, .tsv, fakelos .png, 0 bytes kai xalasmeno .png!
 	@Test
 	public void testAddImageExtremeCases() throws IOException {
 		String id = createAndGetId("Image Test");
@@ -197,7 +197,7 @@ public class ReporterServiceTest {
 		assertEquals(ErrorCode.INVALID_INFO_UNIT_DATA, im5.getErrorCode());
 		emptyImg.delete();
 
-		// katestrammeno arxeio .png pou exei mesa aplo keimeno anti gia eikona!
+		// katestrameno arxeio .png pou exei mesa aplo keimeno anti gia eikona!
 		File brokenImg = new File("target/test-temp/corrupted.png");
 		Files.writeString(brokenImg.toPath(), "this is not real png bytes");
 		OperationResult im6 = manager.addImageInfoUnit(
@@ -211,7 +211,7 @@ public class ReporterServiceTest {
 		assertTrue(ok.isSuccessful());
 	}
 
-	// elegxei olous tous lathos pinakes (null, adeios, kenh epikefalida, asynepeis sthles)
+	// elexi olous tous lathos pinakes (null, adeios, kenh epikefalida, asynepeis sthles)
 	@Test
 	public void testAddTableExtremeCases() {
 		String id = createAndGetId("Table Test");
@@ -245,7 +245,7 @@ public class ReporterServiceTest {
 		assertEquals(0, manager.getReportContents(new GetReportContentsRequest(id)).getInfoUnits().size());
 	}
 
-	// elegxei diagrafh InfoUnit (anuparkto report, anuparkto unit kai diplh diagrafh)
+	// elegxei diagrafh infounit (anuparkto report, anuparkto unit kai diplh diagrafh)
 	@Test
 	public void testRemoveInfoUnitEdgeCases() {
 		String id = createAndGetId("Remove Test");

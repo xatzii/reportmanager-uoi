@@ -23,7 +23,7 @@ public class InMemoryReportRepositoryTest {
 		repository = new InMemoryReportRepository();
 	}
 
-	// elegxei oti se teleiws adeio repo kamia methodos den skaei me null h kena
+	// elenxei oti se teleiws adeio repo kamia methodos den skaei me null h kena
 	@Test
 	public void testEmptyRepositoryOperationsNeverCrash() {
 		assertEquals(0, repository.count());
@@ -36,7 +36,7 @@ public class InMemoryReportRepositoryTest {
 		assertFalse(repository.deleteById("r-1"));
 	}
 
-	// elegxei oti apothikeuontai swsta kai ta 4 eidh InfoUnits sth seira pou mpikan
+	// elegxei oti apothikeuontai swsta kai ta 4 eidh infounits sth seira pou mpikan
 	@Test
 	public void testAddPreservesAllUnitTypesAndOrder() {
 		Report report = new Report("r-1", "Climate");
